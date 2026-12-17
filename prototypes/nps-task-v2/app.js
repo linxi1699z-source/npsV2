@@ -2750,11 +2750,10 @@ function openI18nTranslationDialog(bindingKey, source, editable) {
   i18nTranslationKey.textContent = bindingKey;
   i18nTranslationSource.textContent = source;
   i18nTranslationRows.innerHTML = getI18nLanguageOrder().map((language) => {
-    const isChinese = language.key === "zh_cn";
-    const value = isChinese ? source : getI18nTranslationValue(bindingKey, source, language.key);
+    const value = getI18nTranslationValue(bindingKey, source, language.key);
     return `<tr>
       <td>${escapeText(language.label)}</td>
-      <td>${editable && !isChinese
+      <td>${editable
         ? `<input class="i18n-translation-input" data-i18n-language="${escapeText(language.key)}" value="${escapeText(value)}" />`
         : escapeText(value)}</td>
     </tr>`;
@@ -2766,6 +2765,10 @@ function openI18nTranslationDialog(bindingKey, source, editable) {
   const saveButton = document.getElementById("saveI18nTranslationBtn");
   if (saveButton) {
     saveButton.addEventListener("click", () => {
+      if ([...i18nTranslationRows.querySelectorAll("[data-i18n-language]")].some((input) => !input.value.trim())) {
+        showToast("翻译有空值，请补充全部翻译。");
+        return;
+      }
       i18nTranslationRows.querySelectorAll("[data-i18n-language]").forEach((input) => {
         i18nTranslationOverrides.set(`${bindingKey}:${input.dataset.i18nLanguage}`, input.value.trim());
       });
@@ -2951,7 +2954,7 @@ function openTemplateI18nPage(templateId) {
   } catch {
     // Keep the lightweight route available even when session storage is unavailable.
   }
-  window.location.href = `./i18n-translation-workflow.html?v=20260922-01&${workflowParams.toString()}`;
+  window.location.href = `./i18n-translation-workflow.html?v=20261217-v2-01&${workflowParams.toString()}`;
 }
 
 function getAudienceFileNames() {
@@ -5701,7 +5704,7 @@ document.getElementById("addBtn").addEventListener("click", () => openTaskForm("
 templateNav.addEventListener("click", () => showTemplateList());
 surveyListNav.addEventListener("click", showSurveyList);
 translationNav.addEventListener("click", () => {
-  window.location.href = "./translation-query.html?v=20261111-v2-13";
+  window.location.href = "./translation-query.html?v=20261217-v2-01";
 });
 templatePlanBNav.addEventListener("click", showPlanBTemplateList);
 taskNav.addEventListener("click", showTaskList);
@@ -6219,7 +6222,7 @@ document.addEventListener("click", (event) => {
     openTemplateI18nPage(target.dataset.templateId);
   }
   if (target.id === "openTranslationQueryBtn") {
-    window.location.href = "./translation-query.html?v=20261111-v2-13";
+    window.location.href = "./translation-query.html?v=20261217-v2-01";
   }
   if (target.classList.contains("delete-template-link")) {
     openTemplateDeleteDialog(target.dataset.templateId);
